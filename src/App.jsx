@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from "react";
-
+import ManageProducts from "./pages/ManageProducts.jsx";
 import {
   Routes,
   Route,
@@ -128,6 +128,10 @@ function App() {
         <Route path="/my-listings" element={<MyListings />} />
 
         <Route path="/orders" element={<Orders />} />
+        <Route
+        path="/manage-products"
+        element={<ManageProducts />}
+      />
 
       </Route>
 

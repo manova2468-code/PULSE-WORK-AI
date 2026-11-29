@@ -9,7 +9,8 @@ function Sidebar() {
     { name: "Browse Products", path: "/products", icon: "🛍️" },
     { name: "Add Product", path: "/add-product", icon: "➕" },
     { name: "My Listings", path: "/my-listings", icon: "📦" },
-    { name: "Orders", path: "/orders", icon: "🛒" }
+    { name: "Orders", path: "/orders", icon: "🛒" },
+    { name: "Manage Products", path: "/manage-products", icon: "📝" },
   ];
 
   return (
@@ -36,6 +37,7 @@ function Sidebar() {
           >
             <span className="text-xl">{item.icon}</span>
             <span>{item.name}</span>
+            
           </NavLink>
         ))}
 
