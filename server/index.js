@@ -1,38 +1,27 @@
-const express = require("express");
-const helmet = require("helmet");
+import express from "express";
+import helmet from "helmet";
 
 const app = express();
+const PORT = 5000;
 
 app.use(helmet());
 app.use(express.json());
 
-// Home route
 app.get("/", (req, res) => {
-  res.send("Welcome to ReUseHub Backend!");
+    res.send("Welcome to ReUseHub Server!");
 });
 
-// Product route
 app.get("/products", (req, res) => {
-  res.json({
-    message: "ReUseHub Products API",
-    products: [
-      {
-        id: 1,
-        name: "Recycled Wooden Chair",
-        category: "Furniture",
-        price: 800,
-      },
-      {
-        id: 2,
-        name: "Second-Hand School Bag",
-        category: "Accessories",
-        price: 300,
-      },
-    ],
-  });
+    res.json([
+        { id: 1, name: "Recycled Wooden Chair", price: 800 },
+        { id: 2, name: "Second-Hand School Bag", price: 300 }
+    ]);
 });
 
-// Start server
-app.listen(5000, () => {
-  console.log("ReUseHub Express server running on port 5000");
+const server = app.listen(PORT, "127.0.0.1", () => {
+    console.log(`ReUseHub Server running at http://127.0.0.1:${PORT}`);
+});
+
+server.on("error", (error) => {
+    console.error("Server Error:", error.message);
 });
