@@ -1,180 +1,336 @@
-import React, { useState } from "react";
-import api from "../services/api";
+import React, { useState, useEffect } from "react";
 
-const ManageProducts = () => {
-  const [products, setProducts] = useState([]);
-  const [name, setName] = useState("");
-  const [category, setCategory] = useState("");
-  const [price, setPrice] = useState("");
-  const [editId, setEditId] = useState(null);
+import {
+    getTasks,
+    addTask,
+    updateTask,
+    deleteTask
+} from "../service/taskService";
 
-  // Get Products
-  const getProducts = async () => {
-    try {
-      const response = await api.get("/posts");
-      setProducts(
-        response.data.slice(0, 10).map((item) => ({
-          id: item.id,
-          name: item.title,
-          category: "Recycled Products",
-          price: (item.id * 100).toString(),
-        }))
-      );
-    } catch (error) {
-      console.error("Error fetching products:", error);
-    }
-  };
+function ManageProducts() {
 
-  // Add Product
-  const addProduct = async () => {
-    try {
-      const response = await api.post("/posts", {
-        title: name,
-        body: category,
-        userId: 1,
-      });
+    const [products, setProducts] = useState([]);
 
-      const newProduct = {
-        id: response.data.id,
-        name,
-        category,
-        price,
-      };
+    const [formData, setFormData] = useState({
+        title: "",
+        description: "",
+        category: "",
+        price: "",
+        condition: "Good",
+        user: ""
+    });
 
-      setProducts([...products, newProduct]);
+    const [editId, setEditId] = useState(null);
+    const [loading, setLoading] = useState(false);
 
-      setName("");
-      setCategory("");
-      setPrice("");
+    // GET - Fetch all products
+    const fetchProducts = async () => {
+        try {
+            setLoading(true);
+            const data = await getTasks();
+            setProducts(data);
+        } catch (error) {
+            console.error("Error fetching products:", error);
+            alert(error.response?.data?.message || "Unable to fetch products");
+        } finally {
+            setLoading(false);
+        }
+    };
 
-      alert("Product added successfully!");
-    } catch (error) {
-      console.error("Error adding product:", error);
-    }
-  };
+    useEffect(() => {
+        fetchProducts();
+    }, []);
 
-  // Edit Product
-  const editProduct = (product) => {
-    setEditId(product.id);
-    setName(product.name);
-    setCategory(product.category);
-    setPrice(product.price);
-  };
+    // Handle input changes
+    const handleChange = (e) => {
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value
+        });
+    };
 
-  // Update Product
-  const updateProduct = async (id) => {
-    try {
-      const response = await api.put(`/posts/${id}`, {
-        title: name,
-        body: category,
-        userId: 1,
-      });
+    // Reset form
+    const resetForm = () => {
+        setFormData({
+            title: "",
+            description: "",
+            category: "",
+            price: "",
+            condition: "Good",
+            user: ""
+        });
+        setEditId(null);
+    };
 
-      const updatedProduct = {
-        id,
-        name: response.data.title,
-        category,
-        price,
-      };
+    // POST - Add product / PUT - Update product
+    const handleSubmit = async (e) => {
+        e.preventDefault();
 
-      const updatedProducts = products.map((product) =>
-        product.id === id ? updatedProduct : product
-      );
+        const productData = {
+            title: formData.title.trim(),
+            description: formData.description.trim(),
+            category: formData.category.trim(),
+            price: Number(formData.price),
+            condition: formData.condition,
+            user: formData.user.trim()
+        };
 
-      setProducts(updatedProducts);
+        if (
+            !productData.title ||
+            !productData.description ||
+            !productData.category ||
+            !productData.user ||
+            !Number.isFinite(productData.price) ||
+            productData.price < 1
+        ) {
+            alert("Please enter valid product details");
+            return;
+        }
 
-      setEditId(null);
-      setName("");
-      setCategory("");
-      setPrice("");
+        try {
+            if (editId) {
+                await updateTask(editId, productData);
+                alert("Product updated successfully");
+            } else {
+                await addTask(productData);
+                alert("Product added successfully");
+            }
 
-      alert("Product updated successfully!");
-    } catch (error) {
-      console.error("Error updating product:", error);
-    }
-  };
+            resetForm();
+            await fetchProducts();
 
-  return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-5">
-        ♻️ ReUseHub Product Management
-      </h1>
+        } catch (error) {
+            console.error("Save error:", error);
+            alert(error.response?.data?.message || "Something went wrong");
+        }
+    };
 
-      <button
-        onClick={getProducts}
-        className="bg-green-600 text-white px-4 py-2 rounded mb-5"
-      >
-        Get Products
-      </button>
+    // Edit product
+    const handleEdit = (product) => {
+        setFormData({
+            title: product.title || "",
+            description: product.description || "",
+            category: product.category || "",
+            price: String(product.price ?? ""),
+            condition: product.condition || "Good",
+            user: product.user?._id || product.user || ""
+        });
 
-      <div className="bg-white p-5 rounded-lg shadow-md max-w-lg">
+        setEditId(product._id);
+    };
 
-        <input
-          type="text"
-          placeholder="Enter product name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="border p-2 w-full mb-3 rounded"
-        />
+    // Cancel update
+    const handleCancel = () => {
+        resetForm();
+    };
 
-        <input
-          type="text"
-          placeholder="Enter product category"
-          value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="border p-2 w-full mb-3 rounded"
-        />
+    // DELETE - Remove product
+    const handleDelete = async (id) => {
+        const confirmDelete = window.confirm(
+            "Are you sure you want to delete this product?"
+        );
 
-        <input
-          type="number"
-          placeholder="Enter product price"
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
-          className="border p-2 w-full mb-3 rounded"
-        />
+        if (!confirmDelete) return;
 
-        {editId === null ? (
-          <button
-            onClick={addProduct}
-            className="bg-green-600 text-white px-4 py-2 rounded"
-          >
-            Add Product
-          </button>
-        ) : (
-          <button
-            onClick={() => updateProduct(editId)}
-            className="bg-blue-600 text-white px-4 py-2 rounded"
-          >
-            Update Product
-          </button>
-        )}
-      </div>
+        try {
+            await deleteTask(id);
+            alert("Product deleted successfully");
+            await fetchProducts();
+        } catch (error) {
+            console.error("Delete error:", error);
+            alert(error.response?.data?.message || "Error deleting product");
+        }
+    };
 
-      <h2 className="text-xl font-bold mt-8 mb-4">
-        Available Products
-      </h2>
+    return (
+        <div className="min-h-screen bg-gray-100 p-6">
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {products.map((product) => (
-          <div
-            key={product.id}
-            className="bg-white p-5 rounded-lg shadow"
-          >
-            <h3 className="font-bold">{product.name}</h3>
-            <p>Category: {product.category}</p>
-            <p>Price: ₹{product.price}</p>
+            <div className="mx-auto max-w-6xl">
 
-            <button
-              onClick={() => editProduct(product)}
-              className="bg-yellow-500 text-white px-3 py-2 rounded mt-3"
-            >
-              Edit
-            </button>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
+                <h1 className="mb-6 text-3xl font-bold text-gray-800">
+                    ReUseHub - Manage Products
+                </h1>
+
+                {/* Product Form */}
+                <div className="mb-8 rounded-lg bg-white p-6 shadow">
+
+                    <h2 className="mb-5 text-xl font-semibold">
+                        {editId ? "Update Product" : "Add New Product"}
+                    </h2>
+
+                    <form onSubmit={handleSubmit} className="space-y-4">
+
+                        <input
+                            type="text"
+                            name="title"
+                            placeholder="Product Name"
+                            value={formData.title}
+                            onChange={handleChange}
+                            maxLength="100"
+                            required
+                            className="w-full rounded border p-3"
+                        />
+
+                        <textarea
+                            name="description"
+                            placeholder="Product Description"
+                            value={formData.description}
+                            onChange={handleChange}
+                            maxLength="1000"
+                            required
+                            className="w-full rounded border p-3"
+                        />
+
+                        <input
+                            type="text"
+                            name="category"
+                            placeholder="Category (Furniture, Electronics...)"
+                            value={formData.category}
+                            onChange={handleChange}
+                            maxLength="50"
+                            required
+                            className="w-full rounded border p-3"
+                        />
+
+                        <input
+                            type="number"
+                            name="price"
+                            placeholder="Price in Rupees"
+                            value={formData.price}
+                            onChange={handleChange}
+                            min="1"
+                            required
+                            className="w-full rounded border p-3"
+                        />
+
+                        <select
+                            name="condition"
+                            value={formData.condition}
+                            onChange={handleChange}
+                            className="w-full rounded border p-3"
+                        >
+                            <option value="Excellent">Excellent</option>
+                            <option value="Good">Good</option>
+                            <option value="Fair">Fair</option>
+                        </select>
+
+                        <input
+                            type="text"
+                            name="user"
+                            placeholder="Seller MongoDB User ID"
+                            value={formData.user}
+                            onChange={handleChange}
+                            required
+                            className="w-full rounded border p-3"
+                        />
+
+                        <div className="flex gap-3">
+
+                            <button
+                                type="submit"
+                                className="rounded bg-green-600 px-6 py-3 text-white hover:bg-green-700"
+                            >
+                                {editId ? "Update Product" : "Add Product"}
+                            </button>
+
+                            {editId && (
+                                <button
+                                    type="button"
+                                    onClick={handleCancel}
+                                    className="rounded bg-gray-500 px-6 py-3 text-white"
+                                >
+                                    Cancel
+                                </button>
+                            )}
+
+                        </div>
+                    </form>
+                </div>
+
+                {/* Product List */}
+                <div className="rounded-lg bg-white p-6 shadow">
+
+                    <h2 className="mb-5 text-xl font-semibold">
+                        Available Products
+                    </h2>
+
+                    {loading ? (
+                        <p>Loading products...</p>
+                    ) : products.length === 0 ? (
+                        <p>No products found.</p>
+                    ) : (
+
+                        <div className="overflow-x-auto">
+
+                            <table className="w-full border-collapse border">
+
+                                <thead className="bg-gray-200">
+                                    <tr>
+                                        <th className="border p-3">Product</th>
+                                        <th className="border p-3">Category</th>
+                                        <th className="border p-3">Price</th>
+                                        <th className="border p-3">Condition</th>
+                                        <th className="border p-3">Seller</th>
+                                        <th className="border p-3">Actions</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {products.map((product) => (
+
+                                        <tr key={product._id}>
+
+                                            <td className="border p-3">
+                                                {product.title}
+                                            </td>
+
+                                            <td className="border p-3">
+                                                {product.category}
+                                            </td>
+
+                                            <td className="border p-3">
+                                                ₹{product.price}
+                                            </td>
+
+                                            <td className="border p-3">
+                                                {product.condition}
+                                            </td>
+
+                                            <td className="border p-3">
+                                                {product.user?.name || "Seller"}
+                                            </td>
+
+                                            <td className="border p-3">
+                                                <div className="flex gap-2">
+
+                                                    <button
+                                                        onClick={() => handleEdit(product)}
+                                                        className="rounded bg-blue-600 px-3 py-2 text-white"
+                                                    >
+                                                        Edit
+                                                    </button>
+
+                                                    <button
+                                                        onClick={() => handleDelete(product._id)}
+                                                        className="rounded bg-red-600 px-3 py-2 text-white"
+                                                    >
+                                                        Delete
+                                                    </button>
+
+                                                </div>
+                                            </td>
+
+                                        </tr>
+                                    ))}
+                                </tbody>
+
+                            </table>
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
 
 export default ManageProducts;
