@@ -1,27 +1,24 @@
-import express from "express";
-import helmet from "helmet";
+import dotenv from "dotenv";
 
-const app = express();
-const PORT = 5000;
+dotenv.config();
 
-app.use(helmet());
-app.use(express.json());
+import app from "./app.js";
+import connectDB from "./config/db.js";
 
-app.get("/", (req, res) => {
-    res.send("Welcome to ReUseHub Server!");
-});
+const PORT = process.env.PORT || 5000;
 
-app.get("/products", (req, res) => {
-    res.json([
-        { id: 1, name: "Recycled Wooden Chair", price: 800 },
-        { id: 2, name: "Second-Hand School Bag", price: 300 }
-    ]);
-});
+async function startServer() {
+    try {
+        await connectDB();
 
-const server = app.listen(PORT, "127.0.0.1", () => {
-    console.log(`ReUseHub Server running at http://127.0.0.1:${PORT}`);
-});
+        app.listen(PORT, () => {
+            console.log(`ReUseHub server running at http://localhost:${PORT}`);
+        });
 
-server.on("error", (error) => {
-    console.error("Server Error:", error.message);
-});
+    } catch (error) {
+        console.error("Server startup failed:", error.message);
+        process.exit(1);
+    }
+}
+
+startServer();

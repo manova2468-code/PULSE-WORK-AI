@@ -1,14 +1,14 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
-const connectDB = async () => {
-  try {
-    await mongoose.connect(process.env.MONGO_URI);
+async function connectDB() {
+    try {
+        await mongoose.connect(process.env.MONGO_URI);
 
-    console.log("MongoDB Connected Successfully!");
-  } catch (error) {
-    console.error("MongoDB Connection Failed:", error.message);
-    process.exit(1);
-  }
-};
+        console.log("ReUseHub MongoDB Atlas connected successfully");
+    } catch (error) {
+        console.log("Database connection failed:", error.message);
+        process.exit(1);
+    }
+}
 
-module.exports = connectDB;
+export default connectDB;
