@@ -1,4 +1,5 @@
 import User from "../models/User.js";
+import bcrypt from "bcryptjs";
 
 // CREATE USER
 export const createUser = async (req, res, next) => {
@@ -14,6 +15,52 @@ export const createUser = async (req, res, next) => {
     next(error);
   }
 };
+// REGISTER USER
+export const registerUser = async (req, res, next) => {
+  try {
+    const { name, email, phone, password, role } = req.body;
+
+    if (!name || !email || !phone || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide all required fields",
+      });
+    }
+
+    const existingUser = await User.findOne({ email });
+
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: "Email already registered",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = await User.create({
+      name,
+      email,
+      phone,
+      password: hashedPassword,
+      role: role || "Buyer",
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Registration successful",
+      data: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 
 // GET ALL USERS
 export const getUsers = async (req, res, next) => {

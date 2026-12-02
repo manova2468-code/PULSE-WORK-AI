@@ -1,19 +1,30 @@
 import express from "express";
 
 import {
-  createTask,
-  getTasks,
-  getTaskById,
-  updateTask,
-  deleteTask,
+    getTasks,
+    createTask,
+    getTaskById,
+    updateTask,
+    deleteTask
 } from "../controllers/taskController.js";
+
+import upload from "../middleware/uploadMiddleware.js";
 
 const router = express.Router();
 
-router.post("/", createTask);
+// Get all products
 router.get("/", getTasks);
+
+// Add product with image upload
+router.post("/", upload.single("image"), createTask);
+
+// Get product by ID
 router.get("/:id", getTaskById);
-router.put("/:id", updateTask);
+
+// Update product with optional image upload
+router.put("/:id", upload.single("image"), updateTask);
+
+// Delete product
 router.delete("/:id", deleteTask);
 
 export default router;

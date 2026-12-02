@@ -1,3 +1,4 @@
+
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
@@ -13,10 +14,10 @@ app.use(cors({
     origin: "http://localhost:5173"
 }));
 
-// Read JSON data from request body
+// Read JSON data
 app.use(express.json());
 
-// Use Helmet middleware for security
+// Security middleware
 app.use(helmet());
 
 // User API routes
@@ -25,7 +26,7 @@ app.use("/api/users", userRouter);
 // Product API routes
 app.use("/api/tasks", taskRouter);
 
-// Simple API route
+// Home API
 app.get("/", (req, res) => {
     res.json({
         message: "Welcome to ReUseHub API"

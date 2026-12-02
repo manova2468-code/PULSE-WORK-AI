@@ -1,52 +1,45 @@
+
 import React from "react";
+import { Link } from "react-router-dom";
 
 function Navbar() {
-  return (
-    <nav className="bg-white shadow-md px-6 py-4 flex items-center justify-between">
+    return (
+        <nav className="bg-blue-600 text-white p-4 flex flex-col md:flex-row justify-between items-center shadow-md">
 
-      {/* Logo */}
-      <div className="flex items-center gap-2">
-        <span className="text-3xl">♻️</span>
-        <h1 className="text-2xl font-bold text-green-700">
-          ReUseHub
-        </h1>
-      </div>
+            <h1 className="text-2xl font-bold">
+                ♻️ ReUseHub
+            </h1>
 
-      {/* Search Bar */}
-      <div className="hidden md:block w-1/3">
-        <input
-          type="text"
-          placeholder="Search recycled products..."
-          className="w-full border border-gray-300 rounded-full px-5 py-2 outline-none focus:ring-2 focus:ring-green-500"
-        />
-      </div>
+            <div className="flex flex-wrap items-center gap-6 mt-3 md:mt-0">
 
-      {/* Profile and Notification */}
-      <div className="flex items-center gap-5">
+                <Link to="/" className="hover:text-yellow-300">
+                    Dashboard
+                </Link>
 
-        <button className="text-2xl hover:text-green-600">
-          🔔
-        </button>
+                <Link to="/browse" className="hover:text-yellow-300">
+                    Browse Products
+                </Link>
 
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-full bg-green-600 text-white flex items-center justify-center font-bold">
-            M
-          </div>
+                <Link to="/add-product" className="hover:text-yellow-300">
+                    Add Product
+                </Link>
 
-          <div className="hidden sm:block">
-            <p className="font-semibold text-gray-800">
-              Manova
-            </p>
-            <p className="text-xs text-gray-500">
-              Marketplace User
-            </p>
-          </div>
-        </div>
+                <Link to="/manage-products" className="hover:text-yellow-300">
+                    Manage Products
+                </Link>
 
-      </div>
+                <Link to="/login" className="rounded-md border border-white px-4 py-2 hover:bg-white hover:text-blue-600">
+                    Login
+                </Link>
 
-    </nav>
-  );
+                <Link to="/register" className="rounded-md bg-yellow-400 px-4 py-2 font-semibold text-blue-900 hover:bg-yellow-300">
+                    Register
+                </Link>
+
+            </div>
+
+        </nav>
+    );
 }
 
 export default Navbar;
