@@ -1,6 +1,6 @@
-
 import React, { useState, useEffect } from "react";
 import ManageProducts from "./pages/ManageProducts.jsx";
+
 import {
   Routes,
   Route,
@@ -88,15 +88,12 @@ function WorkspaceLayout() {
   return (
     <div className="min-h-screen bg-gray-50">
 
-      {/* Common Navbar */}
       <Navbar />
 
       <div className="flex flex-col md:flex-row">
 
-        {/* Common Sidebar */}
         <Sidebar />
 
-        {/* Page Content */}
         <main className="flex-1 min-w-0 p-5 md:p-8">
 
           <Outlet
@@ -123,20 +120,22 @@ function App() {
 
         <Route path="/" element={<Dashboard />} />
 
-        <Route path="/products" element={<BrowseProducts />} />
+        {/* FIXED BROWSE ROUTE */}
+        <Route path="/browse" element={<BrowseProducts />} />
 
         <Route path="/add-product" element={<AddProduct />} />
 
         <Route path="/my-listings" element={<MyListings />} />
 
         <Route path="/orders" element={<Orders />} />
+
         <Route
-        path="/manage-products"
-        element={<ManageProducts />}
-        
-      />
+          path="/manage-products"
+          element={<ManageProducts />}
+        />
 
         <Route path="/login" element={<Login />} />
+
         <Route path="/register" element={<Register />} />
 
       </Route>

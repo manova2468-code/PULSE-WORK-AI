@@ -1,46 +1,42 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-
-import {
-    Card,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { loginUser } from "../service/taskService";
+import { useNavigate } from "react-router-dom";
 
 function Login() {
-    const navigate = useNavigate();
-
-    const [form, setForm] = useState({
-        email: "",
-        password: ""
-    });
-
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
     const [loading, setLoading] = useState(false);
 
-    const handleChange = (e) => {
-        setForm({
-            ...form,
-            [e.target.name]: e.target.value
-        });
-    };
+    const navigate = useNavigate();
 
-    const handleSubmit = async (e) => {
+    const handleLogin = async (e) => {
         e.preventDefault();
 
         try {
             setLoading(true);
 
-            // Connect your login API here when authentication is implemented.
-            alert("Login API is not connected yet.");
+            const response = await loginUser({
+                email,
+                password
+            });
+
+            alert(response.message || "Login successful!");
+
+            // Navigate based on user role
+            if (response.user?.role === "Admin") {
+                navigate("/dashboard");
+            } else if (response.user?.role === "Seller") {
+                navigate("/my-listings");
+            } else {
+                navigate("/browse");
+            }
 
         } catch (error) {
-            alert(error.response?.data?.message || "Login failed");
+            alert(
+                error.response?.data?.message ||
+                error.message ||
+                "Login failed"
+            );
         } finally {
             setLoading(false);
         }
@@ -49,102 +45,68 @@ function Login() {
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
 
-            <Card className="w-full max-w-md shadow-lg border-none">
+            <form
+                onSubmit={handleLogin}
+                className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md"
+            >
+                <h2 className="text-3xl font-bold text-center text-blue-600 mb-2">
+                    Welcome Back!
+                </h2>
 
-                <CardHeader className="text-center space-y-2">
+                <p className="text-gray-500 text-center mb-6">
+                    Login to your ReUseHub account
+                </p>
 
-                    <div className="text-4xl">♻️</div>
+                <div className="mb-4">
+                    <label className="block mb-2 font-medium">
+                        Email Address
+                    </label>
 
-                    <CardTitle className="text-3xl font-bold text-blue-600">
-                        Welcome to ReUseHub
-                    </CardTitle>
+                    <input
+                        type="email"
+                        placeholder="Enter your email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                    />
+                </div>
 
-                    <CardDescription>
-                        Login to discover affordable second-hand products
-                        and give items a second life.
-                    </CardDescription>
+                <div className="mb-6">
+                    <label className="block mb-2 font-medium">
+                        Password
+                    </label>
 
-                </CardHeader>
+                    <input
+                        type="password"
+                        placeholder="Enter your password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                    />
+                </div>
 
-                <CardContent>
+                <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 disabled:bg-gray-400"
+                >
+                    {loading ? "Logging in..." : "Login"}
+                </button>
 
-                    <form onSubmit={handleSubmit}>
-
-                        <div className="flex flex-col gap-5">
-
-                            <div className="grid gap-2">
-
-                                <Label htmlFor="email">
-                                    Email Address
-                                </Label>
-
-                                <Input
-                                    id="email"
-                                    name="email"
-                                    type="email"
-                                    placeholder="example@gmail.com"
-                                    value={form.email}
-                                    onChange={handleChange}
-                                    required
-                                />
-
-                            </div>
-
-                            <div className="grid gap-2">
-
-                                <Label htmlFor="password">
-                                    Password
-                                </Label>
-
-                                <Input
-                                    id="password"
-                                    name="password"
-                                    type="password"
-                                    placeholder="Enter your password"
-                                    value={form.password}
-                                    onChange={handleChange}
-                                    required
-                                />
-
-                            </div>
-
-                            <Button
-                                type="submit"
-                                className="w-full bg-blue-600 hover:bg-blue-700"
-                                disabled={loading}
-                            >
-                                {loading ? "Logging in..." : "Login"}
-                            </Button>
-
-                        </div>
-
-                    </form>
-
-                </CardContent>
-
-                <CardFooter className="flex flex-col gap-3">
-
-                    <p className="text-sm text-gray-600">
-                        Don't have an account?{" "}
-                        <Link
-                            to="/register"
-                            className="text-blue-600 font-semibold hover:underline"
-                        >
-                            Sign Up
-                        </Link>
-                    </p>
-
-                    <Link
-                        to="/"
-                        className="text-sm text-gray-500 hover:underline"
+                <p className="text-center mt-5 text-gray-600">
+                    Don't have an account?{" "}
+                    <button
+                        type="button"
+                        onClick={() => navigate("/register")}
+                        className="text-blue-600 font-semibold hover:underline"
                     >
-                        Back to Dashboard
-                    </Link>
+                        Register
+                    </button>
+                </p>
 
-                </CardFooter>
-
-            </Card>
-
+            </form>
         </div>
     );
 }

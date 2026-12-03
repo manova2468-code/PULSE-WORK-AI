@@ -1,33 +1,55 @@
 import axios from "axios";
 
-const API_URL = "http://localhost:5000/api/tasks";
+const BASE_URL = "http://localhost:5000/api";
 
-// GET - Get all products
+const api = axios.create({
+    baseURL: BASE_URL,
+    withCredentials: true
+});
+
+// PRODUCT APIs
 export const getTasks = async () => {
-    const response = await axios.get(API_URL);
+    const response = await api.get("/tasks");
     return response.data;
 };
 
-// POST - Add product with image
 export const addTask = async (product) => {
-    const response = await axios.post(API_URL, product);
+    const response = await api.post("/tasks", product);
     return response.data;
 };
 
-// GET - Get product by ID
 export const getTaskById = async (id) => {
-    const response = await axios.get(`${API_URL}/${id}`);
+    const response = await api.get(`/tasks/${id}`);
     return response.data;
 };
 
-// PUT - Update product with optional image
 export const updateTask = async (id, product) => {
-    const response = await axios.put(`${API_URL}/${id}`, product);
+    const response = await api.put(`/tasks/${id}`, product);
     return response.data;
 };
 
-// DELETE - Delete product
 export const deleteTask = async (id) => {
-    const response = await axios.delete(`${API_URL}/${id}`);
+    const response = await api.delete(`/tasks/${id}`);
+    return response.data;
+};
+
+// USER AUTHENTICATION APIs
+export const registerUser = async (user) => {
+    const response = await api.post("/users/register", user);
+    return response.data;
+};
+
+export const loginUser = async (user) => {
+    const response = await api.post("/users/login", user);
+    return response.data;
+};
+
+export const getProfile = async () => {
+    const response = await api.get("/users/profile");
+    return response.data;
+};
+
+export const logoutUser = async () => {
+    const response = await api.post("/users/logout");
     return response.data;
 };

@@ -1,39 +1,28 @@
-
 import express from "express";
-import helmet from "helmet";
 import cors from "cors";
+import cookieParser from "cookie-parser";
+import helmet from "helmet";
 
-import errorHandler from "./middleware/errorMiddleware.js";
 import userRouter from "./routes/userRoutes.js";
 import taskRouter from "./routes/taskRoutes.js";
 
 const app = express();
 
-// CORS configuration
-app.use(cors({
-    origin: "http://localhost:5173"
-}));
-
-// Read JSON data
-app.use(express.json());
-
-// Security middleware
 app.use(helmet());
 
-// User API routes
-app.use("/api/users", userRouter);
+app.use(cors({
+    origin: "http://localhost:5173",
+    credentials: true
+}));
 
-// Product API routes
+app.use(express.json());
+app.use(cookieParser());
+
+app.use("/api/users", userRouter);
 app.use("/api/tasks", taskRouter);
 
-// Home API
 app.get("/", (req, res) => {
-    res.json({
-        message: "Welcome to ReUseHub API"
-    });
+    res.send("ReUseHub Backend Running Successfully");
 });
-
-// Global error middleware
-app.use(errorHandler);
 
 export default app;
