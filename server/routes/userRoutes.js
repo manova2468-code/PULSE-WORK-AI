@@ -17,27 +17,24 @@ import roleMiddleware from "../middleware/roleMiddleware.js";
 
 const router = express.Router();
 
-// USER REGISTRATION
+// PUBLIC ROUTES
 router.post("/register", registerUser);
-
-// USER LOGIN
 router.post("/login", loginUser);
 
-// GET LOGGED-IN USER PROFILE
+// ALL LOGGED-IN USERS
 router.get("/profile", authMiddleware, getProfile);
+router.post("/logout", authMiddleware, logoutUser);
 
-// USER LOGOUT
-router.post("/logout", logoutUser);
-
-// GET ALL USERS - ADMIN ONLY
+// ADMIN AND MEMBERS CAN VIEW USER LIST
+// Only enable this if members should see all users.
 router.get(
     "/",
     authMiddleware,
-    roleMiddleware("Admin"),
+    roleMiddleware("Admin", "Buyer", "Seller"),
     getUsers
 );
 
-// CREATE USER - ADMIN ONLY
+// ADMIN ONLY - CREATE USER
 router.post(
     "/",
     authMiddleware,
@@ -45,7 +42,7 @@ router.post(
     createUser
 );
 
-// GET USER BY ID - ADMIN ONLY
+// ADMIN ONLY - GET USER BY ID
 router.get(
     "/:id",
     authMiddleware,
@@ -53,7 +50,7 @@ router.get(
     getUserById
 );
 
-// UPDATE USER - ADMIN ONLY
+// ADMIN ONLY - UPDATE USER
 router.put(
     "/:id",
     authMiddleware,
@@ -61,7 +58,7 @@ router.put(
     updateUser
 );
 
-// DELETE USER - ADMIN ONLY
+// ADMIN ONLY - DELETE USER
 router.delete(
     "/:id",
     authMiddleware,
