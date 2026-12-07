@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { addTask } from "../service/taskService";
+import { UploadCloud, ArrowLeft, Plus } from "lucide-react";
+import { Link } from "react-router-dom";
 
 function AddProduct() {
     const [form, setForm] = useState({
@@ -89,10 +91,16 @@ function AddProduct() {
     };
 
     return (
-        <div>
-            <h2>Add New Product</h2>
+        <div className="add-product-page">
+            <header className="page-heading">
+                <div><span className="eyebrow">New listing</span><h1>Add a product</h1><p>Share a useful item with the community.</p></div>
+                <Link to="/products" className="filter-button"><ArrowLeft size={16} /> Back to marketplace</Link>
+            </header>
 
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} className="listing-layout surface-card">
+                <div className="listing-fields">
+                <div>
+                    <label>Product title</label>
                 <input
                     name="title"
                     placeholder="Product Title"
@@ -100,7 +108,9 @@ function AddProduct() {
                     onChange={handleChange}
                     required
                 />
-
+                </div>
+                <div>
+                    <label>Description</label>
                 <textarea
                     name="description"
                     placeholder="Product Description"
@@ -109,7 +119,9 @@ function AddProduct() {
                     required
                 />
 
-                <input
+                </div>
+                <div className="listing-field-row">
+                <div><label>Category</label><input
                     name="category"
                     placeholder="Category"
                     value={form.category}
@@ -117,7 +129,8 @@ function AddProduct() {
                     required
                 />
 
-                <input
+                </div>
+                <div><label>Price</label><input
                     type="number"
                     name="price"
                     placeholder="Price"
@@ -127,7 +140,10 @@ function AddProduct() {
                     required
                 />
 
-                <select
+                </div>
+                </div>
+                <div className="listing-field-row">
+                <div><label>Condition</label><select
                     name="condition"
                     value={form.condition}
                     onChange={handleChange}
@@ -137,7 +153,8 @@ function AddProduct() {
                     <option value="Fair">Fair</option>
                 </select>
 
-                <input
+                </div>
+                <div><label>Seller MongoDB ID</label><input
                     name="user"
                     placeholder="Seller MongoDB ID"
                     value={form.user}
@@ -145,28 +162,27 @@ function AddProduct() {
                     required
                 />
 
-                <label>Upload Product Image (Maximum 5 MB)</label>
-
+                </div>
+                </div>
+                </div>
+                <aside className="listing-upload">
+                <label className="upload-box">
+                    <UploadCloud size={28} />
+                    <strong>{preview ? "Change product image" : "Upload product image"}</strong>
+                    <span>JPG, PNG or WEBP · 5 MB max</span>
                 <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={handleImageChange}
                 />
 
-                {preview && (
-                    <div>
-                        <h4>Image Preview</h4>
-                        <img
-                            src={preview}
-                            alt="Product Preview"
-                            width="200"
-                        />
-                    </div>
-                )}
+                </label>
+                {preview && <img className="listing-preview" src={preview} alt="Product preview" />}
 
-                <button type="submit">
-                    Add Product
+                <button type="submit" className="primary-button listing-submit">
+                    <Plus size={17} /> Publish listing
                 </button>
+                </aside>
             </form>
         </div>
     );

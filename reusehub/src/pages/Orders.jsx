@@ -25,16 +25,12 @@ function Orders() {
   ];
 
   return (
-    <div>
-      <h1 className="text-3xl font-bold text-gray-800">
-        My Orders 🛒
-      </h1>
+    <div className="orders-page">
+      <header className="page-heading">
+        <div><span className="eyebrow">Purchases</span><h1>My orders</h1><p>Track and manage your marketplace purchases.</p></div>
+      </header>
 
-      <p className="text-gray-500 mt-2 mb-6">
-        Track your marketplace purchases.
-      </p>
-
-      <div className="bg-white rounded-xl shadow-sm overflow-x-auto">
+      <div className="orders-table surface-card">
 
         <table className="w-full text-left">
 

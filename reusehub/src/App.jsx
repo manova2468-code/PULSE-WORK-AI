@@ -17,6 +17,7 @@ import MyListings from "./pages/MyListings";
 import Orders from "./pages/Orders";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import AISummarizer from "./pages/AISummarizer";
 
 // Initial marketplace products
 const initialProducts = [
@@ -86,15 +87,15 @@ function WorkspaceLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="app-shell">
 
       <Navbar />
 
-      <div className="flex flex-col md:flex-row">
+      <div className="workspace-body">
 
         <Sidebar />
 
-        <main className="flex-1 min-w-0 p-5 md:p-8">
+        <main className="workspace-main">
 
           <Outlet
             context={{
@@ -112,34 +113,29 @@ function WorkspaceLayout() {
 }
 
 function App() {
-
   return (
     <Routes>
+      {/* First page */}
+      <Route path="/" element={<Register />} />
 
+      {/* Authentication pages */}
+      <Route path="/register" element={<Register />} />
+      <Route path="/login" element={<Login />} />
+
+      {/* Workspace */}
       <Route element={<WorkspaceLayout />}>
-
-        <Route path="/" element={<Dashboard />} />
-
-        {/* FIXED BROWSE ROUTE */}
+        <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/browse" element={<BrowseProducts />} />
-
+        <Route path="/products" element={<BrowseProducts />} />
         <Route path="/add-product" element={<AddProduct />} />
-
         <Route path="/my-listings" element={<MyListings />} />
-
         <Route path="/orders" element={<Orders />} />
-
+        <Route path="/manage-products" element={<ManageProducts />} />
         <Route
-          path="/manage-products"
-          element={<ManageProducts />}
-        />
-
-        <Route path="/login" element={<Login />} />
-
-        <Route path="/register" element={<Register />} />
-
+  path="/ai-summarizer"
+  element={<AISummarizer />}
+/>
       </Route>
-
     </Routes>
   );
 }

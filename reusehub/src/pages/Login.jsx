@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { loginUser } from "../service/taskService";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import { Leaf, ArrowRight, Recycle, ShieldCheck } from "lucide-react";
+import socket from "../service/socket";
 
 function Login() {
     const [email, setEmail] = useState("");
@@ -22,14 +24,9 @@ function Login() {
 
             alert(response.message || "Login successful!");
 
-            // Navigate based on user role
-            if (response.user?.role === "Admin") {
-                navigate("/dashboard");
-            } else if (response.user?.role === "Seller") {
-                navigate("/my-listings");
-            } else {
-                navigate("/browse");
-            }
+            // Navigate all users to dashboard
+            socket.connect();
+            navigate("/dashboard");
 
         } catch (error) {
             alert(
@@ -43,19 +40,30 @@ function Login() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
-
+        <div className="auth-page">
+            <aside className="auth-story">
+                <Link to="/register" className="auth-brand"><span><Leaf size={18} /></span>ReUseHub</Link>
+                <div className="auth-story-copy">
+                    <span className="eyebrow">Welcome back</span>
+                    <h1>One marketplace.<br />Many second chances.</h1>
+                    <p>Pick up where you left off and keep useful things moving.</p>
+                    <div className="auth-features">
+                        <div><Recycle size={18} /><span>Reduce everyday waste</span></div>
+                        <div><ShieldCheck size={18} /><span>Safe and simple exchanges</span></div>
+                    </div>
+                </div>
+                <p className="auth-credit">© 2026 ReUseHub Community</p>
+            </aside>
+            <main className="auth-form-side">
             <form
                 onSubmit={handleLogin}
-                className="bg-white p-8 rounded-xl shadow-lg w-full max-w-md"
+                className="auth-card auth-login-card"
             >
-                <h2 className="text-3xl font-bold text-center text-blue-600 mb-2">
-                    Welcome Back!
-                </h2>
-
-                <p className="text-gray-500 text-center mb-6">
-                    Login to your ReUseHub account
-                </p>
+                <div className="auth-heading">
+                    <span className="eyebrow">Member access</span>
+                    <h2>Welcome back</h2>
+                    <p>Sign in to your ReUseHub account.</p>
+                </div>
 
                 <div className="mb-4">
                     <label className="block mb-2 font-medium">
@@ -90,23 +98,23 @@ function Login() {
                 <button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 disabled:bg-gray-400"
+                    className="auth-submit"
                 >
-                    {loading ? "Logging in..." : "Login"}
+                    {loading ? "Signing in..." : "Sign in"} <ArrowRight size={17} />
                 </button>
 
-                <p className="text-center mt-5 text-gray-600">
+                <p className="auth-switch">
                     Don't have an account?{" "}
-                    <button
-                        type="button"
-                        onClick={() => navigate("/register")}
-                        className="text-blue-600 font-semibold hover:underline"
+                    <Link
+                        to="/register"
+                        className=""
                     >
                         Register
-                    </button>
+                    </Link>
                 </p>
 
             </form>
+            </main>
         </div>
     );
 }

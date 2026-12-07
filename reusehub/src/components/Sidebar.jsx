@@ -1,56 +1,42 @@
-
 import React from "react";
 import { NavLink } from "react-router-dom";
+import { LayoutDashboard, ShoppingBag, CirclePlus, Package, ClipboardList, Settings, Sparkles, LogOut } from "lucide-react";
 
 function Sidebar() {
 
   const menuItems = [
-    { name: "Dashboard", path: "/", icon: "🏠" },
-    { name: "Browse Products", path: "/products", icon: "🛍️" },
-    { name: "Add Product", path: "/add-product", icon: "➕" },
-    { name: "My Listings", path: "/my-listings", icon: "📦" },
-    { name: "Orders", path: "/orders", icon: "🛒" },
-    { name: "Manage Products", path: "/manage-products", icon: "📝" },
+    { name: "Overview", path: "/dashboard", icon: LayoutDashboard },
+    { name: "Browse products", path: "/products", icon: ShoppingBag },
+    { name: "Add product", path: "/add-product", icon: CirclePlus },
+    { name: "My listings", path: "/my-listings", icon: Package },
+    { name: "My orders", path: "/orders", icon: ClipboardList },
+    { name: "Manage products", path: "/manage-products", icon: Settings },
+    { name: "AI Summarizer", path: "/ai-summarizer", icon: Sparkles }
   ];
 
   return (
-    <aside className="w-full md:w-64 bg-white border-r p-5 md:min-h-screen">
-
-      <h2 className="text-xs font-bold text-gray-400 mb-5">
-        MAIN MENU
-      </h2>
-
-      <div className="flex flex-row flex-wrap md:flex-col gap-2">
+    <aside className="sidebar">
+      <div className="sidebar-label">Workspace</div>
+      <nav className="sidebar-nav">
 
         {menuItems.map((item) => (
           <NavLink
             key={item.path}
             to={item.path}
-            end={item.path === "/"}
-            className={({ isActive }) =>
-              `flex items-center gap-3 p-3 rounded-lg transition ${
-                isActive
-                  ? "bg-green-100 text-green-700 font-semibold"
-                  : "text-gray-600 hover:bg-gray-100"
-              }`
-            }
+            className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
           >
-            <span className="text-xl">{item.icon}</span>
+            <item.icon size={19} strokeWidth={1.9} />
             <span>{item.name}</span>
-            
           </NavLink>
         ))}
-
+      </nav>
+      <div className="impact-card">
+        <span className="impact-icon">🌿</span>
+        <div><strong>Keep it circular</strong><p>Every reuse makes an impact.</p></div>
       </div>
-
-      <div className="hidden md:block mt-10 bg-green-50 p-4 rounded-xl">
-        <h3 className="font-bold text-green-800">
-          🌱 Go Green!
-        </h3>
-        <p className="text-sm text-gray-600 mt-2">
-          Reuse today for a better tomorrow.
-        </p>
-      </div>
+      <NavLink to="/login" className="sidebar-link sidebar-logout">
+        <LogOut size={19} strokeWidth={1.9} /><span>Log out</span>
+      </NavLink>
 
     </aside>
   );

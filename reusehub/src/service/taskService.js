@@ -53,3 +53,12 @@ export const logoutUser = async () => {
     const response = await api.post("/users/logout");
     return response.data;
 };
+
+// GEMINI AI SUMMARIZER API
+export const generateAISummary = async (prompt) => {
+    const response = await api.post("/ai/ask", {
+        prompt
+    });
+
+    return response.data;
+};

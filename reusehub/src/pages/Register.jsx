@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
+import { registerUser } from "../service/taskService";
+import { Leaf, ArrowRight, ShieldCheck, Recycle } from "lucide-react";
 
 function Register() {
     const navigate = useNavigate();
@@ -28,53 +29,57 @@ function Register() {
         try {
             setLoading(true);
 
-            const response = await axios.post(
-                "http://localhost:5000/api/users/register",
-                form
-            );
+            const response = await registerUser(form);
 
-            alert(response.data.message || "Registration successful!");
+            alert(response.message || "Registration successful!");
 
             navigate("/login");
 
         } catch (error) {
+            console.error("Registration Error:", error);
+            console.error("Server Response:", error.response?.data);
+            console.error("Status Code:", error.response?.status);
+
             alert(
                 error.response?.data?.message ||
+                error.message ||
                 "Registration failed"
             );
+
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4 py-8">
-
-            <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
-
-                <div className="text-center mb-6">
-
-                    <h1 className="text-3xl font-bold text-blue-600">
-                        ♻️ ReUseHub
-                    </h1>
-
-                    <h2 className="text-2xl font-semibold mt-4">
-                        Create Account
-                    </h2>
-
-                    <p className="text-gray-500 mt-2">
-                        Join our marketplace and give products a second life.
-                    </p>
-
+        <div className="auth-page">
+            <aside className="auth-story">
+                <Link to="/register" className="auth-brand"><span><Leaf size={18} /></span>ReUseHub</Link>
+                <div className="auth-story-copy">
+                    <span className="eyebrow">A better cycle</span>
+                    <h1>Good for your wallet.<br />Better for the planet.</h1>
+                    <p>Buy, sell and reuse pre-loved products in a trusted local community.</p>
+                    <div className="auth-features">
+                        <div><Recycle size={18} /><span>Reduce everyday waste</span></div>
+                        <div><ShieldCheck size={18} /><span>Safe and simple exchanges</span></div>
+                    </div>
+                </div>
+                <p className="auth-credit">© 2026 ReUseHub Community</p>
+            </aside>
+            <main className="auth-form-side">
+            <div className="auth-card">
+                <div className="auth-heading">
+                    <span className="eyebrow">Join the community</span>
+                    <h2>Create your account</h2>
+                    <p>Start giving useful things a second life.</p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} className="auth-form">
 
                     <div>
                         <label className="block font-medium mb-1">
                             Full Name
                         </label>
-
                         <input
                             type="text"
                             name="name"
@@ -90,7 +95,6 @@ function Register() {
                         <label className="block font-medium mb-1">
                             Email Address
                         </label>
-
                         <input
                             type="email"
                             name="email"
@@ -106,7 +110,6 @@ function Register() {
                         <label className="block font-medium mb-1">
                             Phone Number
                         </label>
-
                         <input
                             type="tel"
                             name="phone"
@@ -122,7 +125,6 @@ function Register() {
                         <label className="block font-medium mb-1">
                             Password
                         </label>
-
                         <input
                             type="password"
                             name="password"
@@ -139,7 +141,6 @@ function Register() {
                         <label className="block font-medium mb-1">
                             Register As
                         </label>
-
                         <select
                             name="role"
                             value={form.role}
@@ -154,25 +155,20 @@ function Register() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                        className="auth-submit"
                     >
-                        {loading ? "Registering..." : "Create Account"}
+                        {loading ? "Registering..." : "Create account"} <ArrowRight size={17} />
                     </button>
 
                 </form>
 
-                <p className="text-center text-gray-600 mt-5">
+                <p className="auth-switch">
                     Already have an account?{" "}
-                    <Link
-                        to="/login"
-                        className="text-blue-600 font-semibold hover:underline"
-                    >
-                        Login
-                    </Link>
+                    <Link to="/login">Sign in</Link>
                 </p>
 
             </div>
-
+            </main>
         </div>
     );
 }

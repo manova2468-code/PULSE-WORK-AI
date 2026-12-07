@@ -1,63 +1,150 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { Heart, ArrowUpRight, X } from "lucide-react";
 
 function TaskCard({ product }) {
+    const productId = product._id || product.id;
 
-  return (
-    <div className="bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition duration-300">
+    const [isFavorite, setIsFavorite] = useState(false);
+    const [showDetails, setShowDetails] = useState(false);
 
-      {/* Product Image */}
-      <img
-        src={product.image}
-        alt={product.name}
-        className="w-full h-48 object-cover"
-      />
+    useEffect(() => {
+        const favorites = JSON.parse(
+            localStorage.getItem("reusehub-favorites") || "[]"
+        );
 
-      <div className="p-4">
+        setIsFavorite(
+            favorites.some((item) => String(item) === String(productId))
+        );
+    }, [productId]);
 
-        {/* Category and Condition */}
-        <div className="flex justify-between items-center">
+    const handleFavorite = () => {
+        const favorites = JSON.parse(
+            localStorage.getItem("reusehub-favorites") || "[]"
+        );
 
-          <span className="bg-green-100 text-green-700 text-xs px-3 py-1 rounded-full">
-            {product.category}
-          </span>
+        let updatedFavorites;
 
-          <span className="text-xs text-gray-500">
-            {product.condition}
-          </span>
+        if (isFavorite) {
+            updatedFavorites = favorites.filter(
+                (item) => String(item) !== String(productId)
+            );
+        } else {
+            updatedFavorites = [...favorites, productId];
+        }
 
-        </div>
+        localStorage.setItem(
+            "reusehub-favorites",
+            JSON.stringify(updatedFavorites)
+        );
 
-        {/* Product Details */}
-        <h3 className="text-lg font-bold text-gray-800 mt-3">
-          {product.name}
-        </h3>
+        setIsFavorite(!isFavorite);
+    };
 
-        <p className="text-sm text-gray-500 mt-1">
-          {product.description}
-        </p>
+    return (
+        <>
+            <article className="product-card">
 
-        {/* Price and Status */}
-        <div className="flex justify-between items-center mt-4">
+                <div className="product-image-wrap">
 
-          <h2 className="text-xl font-bold text-green-700">
-            ₹{product.price}
-          </h2>
+                    <img
+                        src={product.image}
+                        alt={product.name}
+                        className="product-image"
+                    />
 
-          <span className="text-xs bg-green-50 text-green-700 px-3 py-1 rounded-full">
-            Available
-          </span>
+                    <span className="condition-badge">
+                        {product.condition}
+                    </span>
 
-        </div>
+                    <button
+                        className="heart-button"
+                        aria-label="Toggle favourite"
+                        onClick={handleFavorite}
+                        type="button"
+                    >
+                        <Heart
+                            size={17}
+                            fill={isFavorite ? "currentColor" : "none"}
+                            color={isFavorite ? "red" : "currentColor"}
+                        />
+                    </button>
 
-        {/* Button */}
-        <button className="w-full bg-green-600 text-white py-2 rounded-lg mt-4 hover:bg-green-700 transition">
-          View Product
-        </button>
+                </div>
 
-      </div>
+                <div className="product-content">
 
-    </div>
-  );
+                    <span className="product-category">
+                        {product.category}
+                    </span>
+
+                    <h3>{product.name}</h3>
+
+                    <p>{product.description}</p>
+
+                    <div className="product-footer">
+
+                        <div>
+                            <span>Price</span>
+                            <strong>₹{product.price}</strong>
+                        </div>
+
+                        <button
+                            className="view-button"
+                            aria-label={`View ${product.name}`}
+                            onClick={() => setShowDetails(true)}
+                            type="button"
+                        >
+                            <ArrowUpRight size={18} />
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+            {/* Product Details Popup */}
+            {showDetails && (
+                <div className="product-modal-overlay">
+
+                    <div className="product-modal">
+
+                        <button
+                            className="modal-close"
+                            onClick={() => setShowDetails(false)}
+                            type="button"
+                        >
+                            <X size={20} />
+                        </button>
+
+                        <img
+                            src={product.image}
+                            alt={product.name}
+                        />
+
+                        <h2>{product.name}</h2>
+
+                        <p>{product.description}</p>
+
+                        <p>Category: {product.category}</p>
+
+                        <p>Condition: {product.condition}</p>
+
+                        <h3>Price: ₹{product.price}</h3>
+
+                        <button
+                            onClick={() => setShowDetails(false)}
+                            type="button"
+                        >
+                            Close
+                        </button>
+
+                    </div>
+
+                </div>
+            )}
+        </>
+    );
 }
 
 export default TaskCard;

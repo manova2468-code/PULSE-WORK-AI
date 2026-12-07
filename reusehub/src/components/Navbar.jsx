@@ -1,43 +1,102 @@
-
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Leaf, Search, Bell, ChevronDown } from "lucide-react";
 
 function Navbar() {
+    const location = useLocation();
+    const navigate = useNavigate();
+
+    const [search, setSearch] = useState("");
+    const [showNotifications, setShowNotifications] = useState(false);
+    const [showProfile, setShowProfile] = useState(false);
+
+    if (["/", "/login", "/register"].includes(location.pathname)) {
+        return null;
+    }
+
+    const handleSearch = (e) => {
+        e.preventDefault();
+
+        navigate(`/browse?search=${encodeURIComponent(search.trim())}`);
+    };
+
     return (
-        <nav className="bg-blue-600 text-white p-4 flex flex-col md:flex-row justify-between items-center shadow-md">
+        <nav className="topbar">
 
-            <h1 className="text-2xl font-bold">
-                ♻️ ReUseHub
-            </h1>
+            <Link to="/dashboard" className="brand">
+                <span className="brand-mark">
+                    <Leaf size={20} strokeWidth={2.4} />
+                </span>
 
-            <div className="flex flex-wrap items-center gap-6 mt-3 md:mt-0">
+                <span>ReUse<span>Hub</span></span>
+            </Link>
 
-                <Link to="/" className="hover:text-yellow-300">
-                    Dashboard
-                </Link>
+            <div className="topbar-actions">
 
-                <Link to="/browse" className="hover:text-yellow-300">
-                    Browse Products
-                </Link>
+                {/* Product Search */}
+                <form className="topbar-search" onSubmit={handleSearch}>
+                    <Search size={17} />
 
-                <Link to="/add-product" className="hover:text-yellow-300">
-                    Add Product
-                </Link>
+                    <input
+                        type="text"
+                        placeholder="Search products"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+                </form>
 
-                <Link to="/manage-products" className="hover:text-yellow-300">
-                    Manage Products
-                </Link>
+                {/* Notifications */}
+                <div className="navbar-dropdown">
+                    <button
+                        className="icon-button"
+                        aria-label="Notifications"
+                        onClick={() => {
+                            setShowNotifications(!showNotifications);
+                            setShowProfile(false);
+                        }}
+                    >
+                        <Bell size={19} />
+                        <span className="notification-dot" />
+                    </button>
 
-                <Link to="/login" className="rounded-md border border-white px-4 py-2 hover:bg-white hover:text-blue-600">
-                    Login
-                </Link>
+                    {showNotifications && (
+                        <div className="dropdown-menu">
+                            <strong>Notifications</strong>
+                            <p>No notifications yet.</p>
+                        </div>
+                    )}
+                </div>
 
-                <Link to="/register" className="rounded-md bg-yellow-400 px-4 py-2 font-semibold text-blue-900 hover:bg-yellow-300">
-                    Register
-                </Link>
+                {/* Profile */}
+                <div className="navbar-dropdown">
+                    <button
+                        className="profile-button"
+                        aria-label="Open profile menu"
+                        onClick={() => {
+                            setShowProfile(!showProfile);
+                            setShowNotifications(false);
+                        }}
+                    >
+                        <span className="avatar">MG</span>
+
+                        <span className="profile-copy">
+                            <strong>MANOVA G</strong>
+                            <small>Member</small>
+                        </span>
+
+                        <ChevronDown size={16} />
+                    </button>
+
+                    {showProfile && (
+                        <div className="dropdown-menu">
+                            <Link to="/dashboard">Dashboard</Link>
+                            <Link to="/my-listings">My Listings</Link>
+                            <Link to="/login">Logout</Link>
+                        </div>
+                    )}
+                </div>
 
             </div>
-
         </nav>
     );
 }
