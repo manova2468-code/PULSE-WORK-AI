@@ -1,52 +1,104 @@
-import React from "react";
+import React, { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Leaf, Search, Bell, ChevronDown } from "lucide-react";
 
 function Navbar() {
-  return (
-    <nav className="bg-white shadow-md px-6 py-4 flex items-center justify-between">
+    const location = useLocation();
+    const navigate = useNavigate();
 
-      {/* Logo */}
-      <div className="flex items-center gap-2">
-        <span className="text-3xl">♻️</span>
-        <h1 className="text-2xl font-bold text-green-700">
-          ReUseHub
-        </h1>
-      </div>
+    const [search, setSearch] = useState("");
+    const [showNotifications, setShowNotifications] = useState(false);
+    const [showProfile, setShowProfile] = useState(false);
 
-      {/* Search Bar */}
-      <div className="hidden md:block w-1/3">
-        <input
-          type="text"
-          placeholder="Search recycled products..."
-          className="w-full border border-gray-300 rounded-full px-5 py-2 outline-none focus:ring-2 focus:ring-green-500"
-        />
-      </div>
+    if (["/", "/login", "/register"].includes(location.pathname)) {
+        return null;
+    }
 
-      {/* Profile and Notification */}
-      <div className="flex items-center gap-5">
+    const handleSearch = (e) => {
+        e.preventDefault();
 
-        <button className="text-2xl hover:text-green-600">
-          🔔
-        </button>
+        navigate(`/browse?search=${encodeURIComponent(search.trim())}`);
+    };
 
-        <div className="flex items-center gap-2">
-          <div className="w-10 h-10 rounded-full bg-green-600 text-white flex items-center justify-center font-bold">
-            M
-          </div>
+    return (
+        <nav className="topbar">
 
-          <div className="hidden sm:block">
-            <p className="font-semibold text-gray-800">
-              Manova
-            </p>
-            <p className="text-xs text-gray-500">
-              Marketplace User
-            </p>
-          </div>
-        </div>
+            <Link to="/dashboard" className="brand">
+                <span className="brand-mark">
+                    <Leaf size={20} strokeWidth={2.4} />
+                </span>
 
-      </div>
+                <span>ReUse<span>Hub</span></span>
+            </Link>
 
-    </nav>
-  );
+            <div className="topbar-actions">
+
+                {/* Product Search */}
+                <form className="topbar-search" onSubmit={handleSearch}>
+                    <Search size={17} />
+
+                    <input
+                        type="text"
+                        placeholder="Search products"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+                </form>
+
+                {/* Notifications */}
+                <div className="navbar-dropdown">
+                    <button
+                        className="icon-button"
+                        aria-label="Notifications"
+                        onClick={() => {
+                            setShowNotifications(!showNotifications);
+                            setShowProfile(false);
+                        }}
+                    >
+                        <Bell size={19} />
+                        <span className="notification-dot" />
+                    </button>
+
+                    {showNotifications && (
+                        <div className="dropdown-menu">
+                            <strong>Notifications</strong>
+                            <p>No notifications yet.</p>
+                        </div>
+                    )}
+                </div>
+
+                {/* Profile */}
+                <div className="navbar-dropdown">
+                    <button
+                        className="profile-button"
+                        aria-label="Open profile menu"
+                        onClick={() => {
+                            setShowProfile(!showProfile);
+                            setShowNotifications(false);
+                        }}
+                    >
+                        <span className="avatar">MG</span>
+
+                        <span className="profile-copy">
+                            <strong>MANOVA G</strong>
+                            <small>Member</small>
+                        </span>
+
+                        <ChevronDown size={16} />
+                    </button>
+
+                    {showProfile && (
+                        <div className="dropdown-menu">
+                            <Link to="/dashboard">Dashboard</Link>
+                            <Link to="/my-listings">My Listings</Link>
+                            <Link to="/login">Logout</Link>
+                        </div>
+                    )}
+                </div>
+
+            </div>
+        </nav>
+    );
 }
 
 export default Navbar;
